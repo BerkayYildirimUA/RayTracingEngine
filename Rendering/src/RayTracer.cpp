@@ -15,7 +15,6 @@
 #include "unitGeometricObjects/Booleans/Boolean.h"
 
 void RayTracer::render(Scene &scn, Camera *camera, int blockSize) {
-
     int nColumns = camera->getScreenWidth() / blockSize;
     int nRows = camera->getScreenHight() / blockSize;
     int numThreads = std::min(nRows, static_cast<int>(std::thread::hardware_concurrency()));
@@ -41,33 +40,33 @@ void RayTracer::render(Scene &scn, Camera *camera, int blockSize) {
 
     float *pboPtr = (float *) glMapBuffer(GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY);
 
-  /*  auto processRows = [&](int startRow, int endRow) {
-        Ray threadRay;
-        threadRay.setStart(camera->getEye());
+    /*  auto processRows = [&](int startRow, int endRow) {
+          Ray threadRay;
+          threadRay.setStart(camera->getEye());
 
-        Vector3 dir;
-        Vector3 distanceVector(camera->getNormalDistanceVector().vector * camera->getDistance());
+          Vector3 dir;
+          Vector3 distanceVector(camera->getNormalDistanceVector().vector * camera->getDistance());
 
-        for (int row = startRow; row < endRow; row++) {
-            for (int col = 0; col < nColumns; col++) {
+          for (int row = startRow; row < endRow; row++) {
+              for (int col = 0; col < nColumns; col++) {
 
-                Color3 clr = {0, 0, 0};
-                // if (row >= 90 && row <= 110 && col >= 630 && col <= 650) {
-                if (row >= 250 && row <= 250 && col >= 615 && col <= 615) {
-                    //clr.set(antiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
-                    clr.set(noAntiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
-                   std::cout << "" << std::endl;
-                } else {
-                    clr.set(0, 255, 0);
-                }
+                  Color3 clr = {0, 0, 0};
+                  // if (row >= 90 && row <= 110 && col >= 630 && col <= 650) {
+                  if (row >= 250 && row <= 250 && col >= 615 && col <= 615) {
+                      //clr.set(antiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
+                      clr.set(noAntiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
+                     std::cout << "" << std::endl;
+                  } else {
+                      clr.set(0, 255, 0);
+                  }
 
-                int index = (row * nColumns + col) * 3;
-                pboPtr[index] = static_cast<float>(clr.getRed());
-                pboPtr[index + 1] = static_cast<float>(clr.getGreen());
-                pboPtr[index + 2] = static_cast<float>(clr.getBlue());
-            }
-        }
-    };*/
+                  int index = (row * nColumns + col) * 3;
+                  pboPtr[index] = static_cast<float>(clr.getRed());
+                  pboPtr[index + 1] = static_cast<float>(clr.getGreen());
+                  pboPtr[index + 2] = static_cast<float>(clr.getBlue());
+              }
+          }
+      };*/
     static std::atomic<int> rowsCompleted(0);
 
     auto processRows = [&](int startRow, int endRow) {
@@ -81,14 +80,14 @@ void RayTracer::render(Scene &scn, Camera *camera, int blockSize) {
             for (int col = 0; col < nColumns; col++) {
                 Color3 clr;
 
-                if (DebugFlags::getTurnOffAntiAliasing()){
+                if (DebugFlags::getTurnOffAntiAliasing()) {
                     clr.set(noAntiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
                 } else {
                     clr.set(antiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
                 }
 
 
-            int index = (row * nColumns + col) * 3;
+                int index = (row * nColumns + col) * 3;
                 pboPtr[index] = static_cast<float>(clr.getRed());
                 pboPtr[index + 1] = static_cast<float>(clr.getGreen());
                 pboPtr[index + 2] = static_cast<float>(clr.getBlue());
@@ -132,13 +131,12 @@ void RayTracer::render(Scene &scn, Camera *camera, int blockSize) {
     glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
 
     // Step 6: Render the PBO content to the screen
-    glRasterPos2i(0, 0);  // Set raster position to the bottom-left corner
+    glRasterPos2i(0, 0); // Set raster position to the bottom-left corner
     glDrawPixels(camera->getScreenWidth(), camera->getScreenHight(), GL_RGB, GL_FLOAT, 0);
 
     // Step 7: Clean up
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
     glDeleteBuffers(1, &pbo);
-
 }
 
 
@@ -159,7 +157,6 @@ Color3 RayTracer::noAntiAlsiasing(Scene &scn, const Camera *camera, int nColumns
 
 Color3 RayTracer::antiAlsiasing(Scene &scn, const Camera *camera, int nColumns, int nRows, Ray &threadRay,
                                 Vector3 &dir, const Vector3 &distanceVector, int row, int col) {
-
     const double THRESHOLD = 2;
     const int MAX_LOOPS = 100;
 
@@ -210,7 +207,6 @@ Color3 RayTracer::antiAlsiasing(Scene &scn, const Camera *camera, int nColumns, 
         }
 
         averageColorPerLayer.push_back(layerAvrage);
-
     } while (needsSubdivision && loop < MAX_LOOPS);
 
     Color3 finalColor(0, 0, 0);
@@ -222,11 +218,9 @@ Color3 RayTracer::antiAlsiasing(Scene &scn, const Camera *camera, int nColumns, 
     }
 
     return finalColor;
-
 }
 
 Color3 RayTracer::shade(const Ray &ray, Scene &scn) {
-
     Intersection best;
     return shade(ray, scn, best);
 }
@@ -261,7 +255,6 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, Intersection &best) {
 
             color = color + attenuation * object->getMaterial()->emission;
         }
-
     }
 
     if (DebugFlags::getTurnOffEmission() || best.getHit(0)->hitObject->material->emission == Color3(0, 0, 0)) {
@@ -323,7 +316,6 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, int recursionDepth) {
                    best.getHit(0)->hitNormal.vector.head(3)).normalized()); //real hitnormal
 
 
-
     //Vector3 normilizedRayDir(ray.dir.vector.head(3).normalized());
     const double epsilon = 1e-5;
 
@@ -331,7 +323,7 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, int recursionDepth) {
         Ray reflectionRay;
 
         reflectionRay.setStart(
-                Point3(hitPoint.point.head(3) + epsilon * hitNormal.vector.head(3))); //move a bit like shadow
+            Point3(hitPoint.point.head(3) + epsilon * hitNormal.vector.head(3))); //move a bit like shadow
         //reflectionRay.setDir(normilizedRayDir - 2 * (normilizedRayDir * hitNormal) * hitNormal);
         reflectionRay.setDir(ray.dir - 2 * (ray.dir * hitNormal) * hitNormal);
 
@@ -359,7 +351,6 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, int recursionDepth) {
         double cosTheta = 1 - (indexOfRefraction * indexOfRefraction) * (1 - dotOfNormalAndDir * dotOfNormalAndDir);
 
         if (cosTheta > 0) {
-
             Eigen::Vector3d slightyInsidePoint = hitPoint.point.head(3) - epsilon * hitNormal.vector.head(3);;
 
             transparencyRay.setStart(Point3(slightyInsidePoint));
@@ -367,7 +358,7 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, int recursionDepth) {
 
             //transparencyRay.setDir( indexOfRefraction * normilizedRayDir + (indexOfRefraction * dotOfNormalAndDir - cosTheta) * hitNormal);
             transparencyRay.setDir(
-                    indexOfRefraction * ray.dir + (indexOfRefraction * dotOfNormalAndDir - cosTheta) * hitNormal);
+                indexOfRefraction * ray.dir + (indexOfRefraction * dotOfNormalAndDir - cosTheta) * hitNormal);
 
             transparencyRay.speedOfLightInCurrentMaterial = best.getHit(0)->hitObject->material->speedOfLight;
 
@@ -381,9 +372,61 @@ Color3 RayTracer::shade(const Ray &ray, Scene &scn, int recursionDepth) {
 
             regularColors.add(transparency * shade(totalReflectionRay, scn, recursionDepth + 1));
         }
-
-
     }
 
     return regularColors;
+}
+
+void RayTracer::render_GPU(Scene &scn, Camera *camera, int blockSize) {
+    int nColumns = camera->getScreenWidth() / blockSize;
+    int nRows = camera->getScreenHight() / blockSize;
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0, camera->getScreenWidth(), 0, camera->getScreenHight(), -1, 1);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    GLuint pbo;
+    glGenBuffers(1, &pbo);
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
+    glBufferData(GL_PIXEL_UNPACK_BUFFER, nColumns * nRows * 3 * sizeof(float), nullptr, GL_STREAM_DRAW);
+
+
+    float *pboPtr = (float *) glMapBuffer(GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY);
+
+
+    Ray threadRay;
+    threadRay.setStart(camera->getEye());
+
+    Vector3 dir;
+    Vector3 distanceVector(camera->getNormalDistanceVector().vector * camera->getDistance());
+
+    for (int row = 0; row < nRows; row++) {
+        for (int col = 0; col < nColumns; col++) {
+            Color3 clr;
+
+            clr.set(noAntiAlsiasing(scn, camera, nColumns, nRows, threadRay, dir, distanceVector, row, col));
+
+            int index = (row * nColumns + col) * 3;
+            pboPtr[index] = static_cast<float>(clr.getRed());
+            pboPtr[index + 1] = static_cast<float>(clr.getGreen());
+            pboPtr[index + 2] = static_cast<float>(clr.getBlue());
+        }
+    }
+
+
+    glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
+
+    // Step 6: Render the PBO content to the screen
+    glRasterPos2i(0, 0); // Set raster position to the bottom-left corner
+    glDrawPixels(camera->getScreenWidth(), camera->getScreenHight(), GL_RGB, GL_FLOAT, 0);
+
+    // Step 7: Clean up
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+    glDeleteBuffers(1, &pbo);
 }

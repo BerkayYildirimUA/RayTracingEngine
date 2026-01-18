@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(RayTracingEngine)
+project(RayTracingEngine LANGUAGES C CXX CUDA)
 
 # Set C++ version
 set(CMAKE_CXX_STANDARD 17)
@@ -29,20 +29,30 @@ set(ALL_SOURCES
         ${RENDERING_SOURCES}
 )
 
+find_package(CUDAToolkit REQUIRED)
+set(FUTHARK_DIR "D:/Random Coding/Fuhthark/RayTraceExpantion")
+set_source_files_properties("${FUTHARK_DIR}/color.c" PROPERTIES LANGUAGE C)
+
 # -- Main Executable ----------------------------------------------------------
 
 add_executable(${PROJECT_NAME}
         ${ALL_SOURCES}
         "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
+        "${FUTHARK_DIR}/color.c"
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
         glfw
         glad::glad
         Eigen3::Eigen
+        CUDA::toolkit     # Provides headers
+        CUDA::cuda_driver # Required for GPU memory management
+        CUDA::cudart      # CUDA Runtime
+        CUDA::nvrtc       # Required for Futhark JIT
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
+        ${FUTHARK_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/Core/include
         ${CMAKE_CURRENT_SOURCE_DIR}/Geometry/include
@@ -55,15 +65,21 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 add_executable(RayTracingEngineTests
         ${ALL_SOURCES}
         ${TEST_SOURCES}
+        "${FUTHARK_DIR}/color.c"
 )
 
 target_link_libraries(RayTracingEngineTests PRIVATE
         glfw
         glad::glad
         Catch2::Catch2WithMain
+        CUDA::toolkit
+        CUDA::cuda_driver
+        CUDA::cudart
+        CUDA::nvrtc
 )
 
 target_include_directories(RayTracingEngineTests PRIVATE
+        ${FUTHARK_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/Core/include
         ${CMAKE_CURRENT_SOURCE_DIR}/Geometry/include
@@ -72,8 +88,14 @@ target_include_directories(RayTracingEngineTests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/Tests
 )
 
-# -- Compiler & Linker Flags --------------------------------------------------
 
+configure_file(
+        "${FUTHARK_DIR}/color.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/color.json"
+        COPYONLY
+)
+
+# -- Compiler & Linker Flags --------------------------------------------------
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /Zi /Od")
 set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG} /DEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2")

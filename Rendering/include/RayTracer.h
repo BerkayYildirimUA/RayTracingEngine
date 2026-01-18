@@ -14,7 +14,7 @@ private:
     std::unique_ptr<AbstractShader> shader = std::make_unique<CookTorranceShading>();
 
     //const int MAX_RECURSION_DEPTH = 150;
-    const int MAX_RECURSION_DEPTH = 15;
+    const int MAX_RECURSION_DEPTH = 3;
 
 
 public:
@@ -37,6 +37,10 @@ public:
     Color3
     antiAlsiasing(Scene &scn, const Camera *camera, int nColumns, int nRows, Ray &threadRay, Vector3 &dir,
                     const Vector3 &distanceVector, int row, int col);
+
+
+    void render_GPU(Scene &scn, Camera *camera, int blockSize);
+
 };
 
 

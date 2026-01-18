@@ -59,21 +59,21 @@ int main() {
     vector.emplace_back(ObjectFactory::createObject<UnitCube>(manager, material1));
 
 
-    Point3 point(0,15,2);
-    camera.yaw(180);
-    camera.pitch(-45);
+    //Point3 point(0,15,2);
+    //camera.yaw(180);
+    //camera.pitch(-45);
 
 
 
 
 
-    /*
+
     // show of this
-  Point3 point(10,3,20);
+    Point3 point(10,3,20);
     camera.yaw(160);
     camera.pitch(-10);
 
-     // this
+    /* // this
     Point3 point(0, 25,25);
     camera.yaw(180);
     camera.pitch(-45);
